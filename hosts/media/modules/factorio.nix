@@ -81,9 +81,13 @@ in
       entrypoint = "/bin/sh";
       cmd = [ "/opt/fsm-entrypoint.sh" ];
       # FSM stays up when factorio dies. Healthcheck kills the container once no
-      # factorio process exists, so systemd restarts it (Restart=on-failure).
+      # factorio process exists, or once the crash handler has written to the game
+      # log (a crashed factorio can hang instead of exiting), so systemd restarts
+      # it (Restart=on-failure). The pattern matches only the crash handler's own
+      # line format: chat goes to factorio-server-console.log and mod log() lines
+      # start with "Script @". factorio rotates current.log on start.
       extraOptions = [
-        "--health-cmd=grep -qx factorio /proc/[0-9]*/comm"
+        "--health-cmd=grep -qx factorio /proc/[0-9]*/comm && ! grep -qaE '^ *[0-9]+\\.[0-9]+ Error CrashHandler\\.cpp' /opt/factorio/factorio-current.log"
         "--health-interval=1m"
         "--health-retries=3"
         "--health-start-period=10m"
