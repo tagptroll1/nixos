@@ -10,6 +10,21 @@ let
   # Factorio Server Manager (FSM) owns the factorio headless process and exposes a
   # web UI for start/stop, saves, mods and server-settings.
 
+  # Replaces the image's /opt/entrypoint.sh, which takes no args, so FSM can get
+  # --autostart. A crash mid-autosave leaves a partial *.tmp.zip that FSM's
+  # "Load Latest" would pick, so those are removed before starting.
+  entrypoint = pkgs.writeText "fsm-entrypoint.sh" ''
+    set -e
+    rm -f /opt/factorio/saves/*.tmp.zip
+    cd /opt
+    curl --location "https://www.factorio.com/get-download/''${FACTORIO_VERSION}/headless/linux64" \
+         --output /tmp/factorio.tar.xz
+    tar -xf /tmp/factorio.tar.xz
+    rm /tmp/factorio.tar.xz
+    cd /opt/fsm
+    exec ./factorio-server-manager --conf /opt/fsm-data/conf.json --dir /opt/factorio --port 80 --autostart true
+  '';
+
 in
 {
   # /opt/factorio holds the downloaded binary + saves/ mods/ config/; /opt/fsm-data
@@ -63,13 +78,32 @@ in
         # FSM↔factorio RCON, internal to the container only (never exposed).
         RCON_PASS = "factorio-rcon-internal";
       };
+      entrypoint = "/bin/sh";
+      cmd = [ "/opt/fsm-entrypoint.sh" ];
+      # FSM stays up when factorio dies. Healthcheck kills the container once no
+      # factorio process exists, so systemd restarts it (Restart=on-failure).
+      extraOptions = [
+        "--health-cmd=grep -qx factorio /proc/[0-9]*/comm"
+        "--health-interval=1m"
+        "--health-retries=3"
+        "--health-start-period=10m"
+        "--health-on-failure=kill"
+      ];
       volumes = [
+        "${entrypoint}:/opt/fsm-entrypoint.sh:ro"
         "${factorioData}/factorio:/opt/factorio"
         "${factorioData}/factorio/mods:/opt/factorio/mods"
         "${factorioData}/factorio/saves:/opt/factorio/saves"
         "${factorioData}/factorio/config:/opt/factorio/config"
         "${factorioData}/fsm-data:/opt/fsm-data"
       ];
+    };
+
+    # One automatic restart per hour. A second crash within the hour leaves the
+    # unit failed; `systemctl reset-failed podman-factorio` clears it.
+    systemd.services.podman-factorio = {
+      startLimitBurst = 1;
+      startLimitIntervalSec = 3600;
     };
   };
 }
