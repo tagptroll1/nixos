@@ -42,7 +42,8 @@ in {
 		publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIKAVN9FoAohjtN15R/Eiavsr6AO+MVHDzq4VBx7VFuVk";
 	};
 
-	# media: kept from when financio-ocr ran there. Nothing deploys to it now.
+	# media: kcal deploys here over ssh, by address (10.2.10.10) for the same
+	# reason as ocr above.
 	programs.ssh.knownHosts.media = {
 		hostNames = [ "media.ybmn.no" "10.2.10.10" ];
 		publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIE6+o4gslXAItJJmoop4c6aR6A/urVH/qYslEDPZw47z";
