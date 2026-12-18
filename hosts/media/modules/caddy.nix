@@ -47,6 +47,7 @@ in {
         '';
       in {
       "recipe.ybmn.no".extraConfig = gated "127.0.0.1:9925";
+      "kcal.ybmn.no".extraConfig = gated "127.0.0.1:8095";
       "factorio.ybmn.no".extraConfig = gated "127.0.0.1:8090";
       "palworld.ybmn.no".extraConfig = gated "127.0.0.1:3939";
       "cloud.ybmn.no".extraConfig     = gated "127.0.0.1:9200";

@@ -97,5 +97,17 @@
 			owner = "forgejo-runner";
 			mode = "0400";
 		};
+		# The private half of the key media authorises for its kcal-deploy
+		# user. It can do exactly three things there - rsync into the releases
+		# directory, say a release is ready, and read the health endpoint -
+		# because media binds it to a forced command
+		# (hosts/media/modules/kcal.nix). Owned by the runner, which is the only
+		# thing that uses it.
+		"kcal/deploy_key" = {
+			sopsFile = ./secrets/kcalSecret.yaml;
+			key = "deploy_key";
+			owner = "forgejo-runner";
+			mode = "0400";
+		};
 	};
 }

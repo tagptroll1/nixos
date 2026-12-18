@@ -30,6 +30,7 @@
     ./modules/zomboid.nix
     ./modules/valheim.nix
     ./modules/mealie.nix
+    ./modules/kcal.nix
     ./modules/opencloud.nix
   ];
 
