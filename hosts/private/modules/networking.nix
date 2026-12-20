@@ -5,7 +5,7 @@ let
   # lib/caddy.nix so the generated app vhosts in modules/apps.nix and the other
   # Caddy hosts use the same ones. Changing the allowlist there changes it for
   # all of them.
-  inherit (import ../../../lib/caddy.nix) lanOnly tlsGigahost acmeDnsGigahost gigahostPlugin;
+  inherit (import ../../../lib/caddy.nix) lanOnly lanOnlyRaw tlsGigahost acmeDnsGigahost gigahostPlugin;
   # Network hierarchy: VMs (private/public) must NOT reach 10.0.0.x (Server subnet).
   # Grafana (10.0.0.5) and Proxmox (10.0.0.69) are accessed directly from LAN —
   # not proxied through Caddy here.
@@ -68,6 +68,21 @@ in {
           # to obtain.
           "git.ybmn.no".extraConfig = ''
             ${lanOnly "127.0.0.1:3000"}
+            ${tlsGigahost}
+          '';
+
+          # Kanidm only speaks TLS, with a self-signed cert on loopback (see
+          # kanidm.nix), so Caddy skips verifying it. The public cert is Caddy's.
+          # No www alias, same reason as git.ybmn.no.
+          "auth.ybmn.no".extraConfig = ''
+            ${lanOnlyRaw ''
+              https://127.0.0.1:8443 {
+                transport http {
+                  tls_insecure_skip_verify
+                  tls_server_name auth.ybmn.no
+                }
+              }
+            ''}
             ${tlsGigahost}
           '';
 

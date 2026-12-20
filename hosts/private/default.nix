@@ -26,6 +26,7 @@
 		./modules/forgejo-runner.nix
 		./modules/financio.nix
 		./modules/mail-health.nix
+		./modules/kanidm.nix
 	];
 	# set with e2label / mkfs.ext4 -L vmdata
 	fileSystems."/mnt/data" = {

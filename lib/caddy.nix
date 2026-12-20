@@ -5,7 +5,7 @@
 # written down exactly once. Widening it widens it for home-assistant, the
 # ledger and every generated app at the same time, which is a decision worth
 # making in one place instead of discovering in three.
-{
+let
 	# Only serve to LAN + tailnet - blocks access from the public VM, internet
 	# pivots, etc. Even if the MikroTik firewall is misconfigured, Caddy will
 	# not serve these externally.
@@ -13,13 +13,21 @@
 	# Tailnet traffic arrives via a subnet router on the Server subnet
 	# (10.0.0.0/24), which is why that range is in the list and why VPN access
 	# works without a separate rule.
-	lanOnly = upstream: ''
-		@lan remote_ip 192.168.0.0/24 192.168.54.0/24 10.0.0.0/24
+	lanRanges = "192.168.0.0/24 192.168.54.0/24 10.0.0.0/24";
+
+	# `body` is the reverse_proxy directive's argument text, so callers that need
+	# a transport block (https upstream) share the allowlist with plain ones.
+	lanOnlyRaw = body: ''
+		@lan remote_ip ${lanRanges}
 		handle @lan {
-			reverse_proxy ${upstream}
+			reverse_proxy ${body}
 		}
 		respond "Access denied" 403
 	'';
+in {
+	lanOnly = upstream: lanOnlyRaw upstream;
+
+	inherit lanOnlyRaw;
 
 	# DNS-01 through the gigahost plugin (github.com/tagptroll1/caddy-dns-gigahost),
 	# with the propagation waits a new name needs.

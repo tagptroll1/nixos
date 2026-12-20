@@ -50,6 +50,7 @@ let
 		8082  # homepage
 		8086  # financio
 		8123  # home-assistant
+		8443  # kanidm
 		8124  # zigbee2mqtt
 	];
 

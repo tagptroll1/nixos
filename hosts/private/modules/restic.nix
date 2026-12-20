@@ -56,6 +56,10 @@ in {
 			# when the off-site copy of them matters.
 			financioDir
 			financioSnapshots
+
+			# Kanidm's own online backups, not the live database under
+			# /var/lib/kanidm, which a copy could catch mid-write.
+			"/var/lib/kanidm/backups"
 		];
 
 		exclude = [
