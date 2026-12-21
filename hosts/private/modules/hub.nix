@@ -19,9 +19,9 @@ in
   services.hubd-hub = {
     enable = true;
     mode = "root";
-    # The module's default claude config dir (claude/) and the clones below
-    # are both inside it.
-    stateDir = "/var/lib/hubd";
+    # Task state, clones, claude login (claude/) and projects.json are siblings
+    # under /var/lib/hubd: hubd refuses clones inside the state dir.
+    stateDir = "/var/lib/hubd/state";
 
     clones = "/var/lib/hubd/clones";
     cloneAllow = [
