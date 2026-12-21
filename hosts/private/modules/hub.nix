@@ -3,56 +3,65 @@
 #
 # Manual, once after the first deploy: claude login, git identity and ssh host
 # keys for the hubd user. None of them can live in the store or be declared here.
-{ config, inputs, pkgs, ... }:
+{
+  config,
+  inputs,
+  pkgs,
+  ...
+}:
 let
-	issuer = client: "https://auth.ybmn.no/oauth2/openid/${client}";
-	secret = name: config.sops.secrets.${name}.path;
-in {
-	imports = [ inputs.hub.nixosModules.hubd ];
+  issuer = client: "https://auth.ybmn.no/oauth2/openid/${client}";
+  secret = name: config.sops.secrets.${name}.path;
+in
+{
+  imports = [ inputs.hub.nixosModules.hubd ];
 
-	services.hubd-hub = {
-		enable = true;
-		mode = "root";
-		# The module's default claude config dir (claude/) and the clones below
-		# are both inside it.
-		stateDir = "/var/lib/hubd";
+  services.hubd-hub = {
+    enable = true;
+    mode = "root";
+    # The module's default claude config dir (claude/) and the clones below
+    # are both inside it.
+    stateDir = "/var/lib/hubd";
 
-		clones = "/var/lib/hubd/clones";
-		cloneAllow = [
-			"git@github.com:tagptroll1/"
-			"ssh://git@git.ybmn.no:2222/"
-		];
-		gitSshKeyFile = secret "hub-git-ssh-key";
+    clones = "/var/lib/hubd/clones";
+    cloneAllow = [
+      "git@github.com:tagptroll1/"
+      "ssh://git@git.ybmn.no:2222/"
+    ];
+    gitSshKeyFile = secret "hub-git-ssh-key";
 
-		# Speech-to-text stays on: an unset whisperModel means the package's
-		# small.en, run on the CPU.
+    # Speech-to-text stays on: an unset whisperModel means the package's
+    # small.en, run on the CPU.
 
-		root = {
-			runnerAddr = "127.0.0.1:8392";
-			runnerHosts = [ "hub.ybmn.no" ];
-			runnersFile = secret "hub-runners.json";
-			# Kanidm has one issuer per client: runners' tokens come from `hub`,
-			# web logins from `hub_web`.
-			oidcIssuer = issuer "hub";
+    root = {
+      runnerAddr = "127.0.0.1:8392";
+      runnerHosts = [ "hub.ybmn.no" ];
+      runnersFile = secret "hub-runners.json";
+      # Kanidm has one issuer per client: runners' tokens come from `hub`,
+      # web logins from `hub_web`.
+      oidcIssuer = issuer "hub";
 
-			publicAddr = "127.0.0.1:8394";
-			publicHosts = [ "hub.ybmn.no" ];
-			oidcWebIssuer = issuer "hub_web";
-			oidcClient = "hub_web";
-			oidcSecretFile = secret "hub-web-oidc-secret";
-			oidcRedirect = "https://hub.ybmn.no/auth/callback";
-			# profile gives the UI a user name instead of an id.
-			oidcScope = "openid profile hub_user";
+      publicAddr = "127.0.0.1:8394";
+      publicHosts = [ "hub.ybmn.no" ];
+      oidcWebIssuer = issuer "hub_web";
+      oidcClient = "hub_web";
+      oidcSecretFile = secret "hub-web-oidc-secret";
+      oidcRedirect = "https://hub.ybmn.no/auth/callback";
+      # profile gives the UI a user name instead of an id.
+      oidcScope = "openid profile hub_user";
 
-			chatRunner = "desktop";
-		};
-	};
+      chatRunner = "desktop";
+    };
+  };
 
-	# hubd calls Kanidm itself (login code exchange, signing keys). Through
-	# loopback, because this host's own address is outside the LAN allowlist of
-	# the auth.ybmn.no vhost.
-	networking.hosts."127.0.0.1" = [ "auth.ybmn.no" ];
+  # hubd calls Kanidm itself (login code exchange, signing keys). Through
+  # loopback, because this host's own address is outside the LAN allowlist of
+  # the auth.ybmn.no vhost.
+  networking.hosts."127.0.0.1" = [
+    "auth.ybmn.no"
+    "git.ybmn.no"
+  ];
 
-	# For the manual `claude` login as hubd; the service brings its own on PATH.
-	environment.systemPackages = [ pkgs.claude-code ];
+  # For the manual `claude` login as hubd; the service brings its own on PATH.
+  environment.systemPackages = [ pkgs.claude-code ];
 }
