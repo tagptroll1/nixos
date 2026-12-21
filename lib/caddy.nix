@@ -71,6 +71,6 @@ in {
 	# version changes, rebuild, and paste the `got: sha256-...` it prints.
 	gigahostPlugin = {
 		plugins = [ "github.com/tagptroll1/caddy-dns-gigahost@v0.1.1" ];
-		hash = "sha256-c6toSK0kyHg8UBEI/GoGkVKbk3PZqutNjCnNBkLnvoI=";
+		hash = "sha256-4aNiiHlYJu0sbiZb7JfcdAeREd1eI6QPytCckM6KejE=";
 	};
 }
