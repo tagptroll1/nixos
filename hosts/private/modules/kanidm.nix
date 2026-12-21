@@ -1,4 +1,4 @@
-{ pkgs, ... }:
+{ config, pkgs, ... }:
 let
 	tlsDir = "/var/lib/kanidm-tls";
 in {
@@ -27,6 +27,35 @@ in {
 			acceptInvalidCerts = true;
 
 			persons.tagp.displayName = "tagp";
+
+			groups.hub_users.members = [ "tagp" ];
+			# Runner service accounts are added by hand (the module cannot create
+			# them), so provisioning must not reset the member list to empty.
+			groups.hub_runners = {
+				members = [ ];
+				overwriteMembers = false;
+			};
+
+			# The web UI's login.
+			systems.oauth2.hub_web = {
+				displayName = "Hub";
+				originUrl = "https://hub.ybmn.no/auth/callback";
+				originLanding = "https://hub.ybmn.no/";
+				basicSecretFile = config.sops.secrets."hub-web-oidc-secret".path;
+				preferShortUsername = true;
+				scopeMaps.hub_users = [ "openid" "profile" "hub_user" ];
+			};
+
+			# Audience of the tokens runners get by token exchange. Nobody logs in
+			# through it, and `hubd runner` sends no client secret in the exchange,
+			# so it is public. The URLs only satisfy the module's required options.
+			systems.oauth2.hub = {
+				displayName = "Hub runners";
+				public = true;
+				originUrl = "https://hub.ybmn.no/";
+				originLanding = "https://hub.ybmn.no/";
+				scopeMaps.hub_runners = [ "openid" "hub_runner" ];
+			};
 		};
 	};
 

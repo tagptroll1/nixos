@@ -77,6 +77,26 @@
         "type": "github"
       }
     },
+    "hub": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1797882733,
+        "narHash": "sha256-y/CU8+KYDPl6HV+PlINv2fbqjhluRKLxs7dX4H/zs0A=",
+        "ref": "refs/heads/main",
+        "rev": "67f1684f157bd027f7ec22e708aacaf6b1298106",
+        "revCount": 244,
+        "type": "git",
+        "url": "https://git.ybmn.no/tagp/hub"
+      },
+      "original": {
+        "type": "git",
+        "url": "https://git.ybmn.no/tagp/hub"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1795234589,
@@ -143,6 +163,7 @@
     "root": {
       "inputs": {
         "home-manager": "home-manager",
+        "hub": "hub",
         "nixpkgs": "nixpkgs",
         "nixpkgs-pangolin": "nixpkgs-pangolin",
         "nvim-config": "nvim-config",

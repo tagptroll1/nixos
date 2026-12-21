@@ -20,6 +20,12 @@
       url = "github:Mic92/sops-nix";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    # hubd and its NixOS module. Fetched from Forgejo, so hosts that rebuild from
+    # their own checkout can get it.
+    hub = {
+      url = "git+https://git.ybmn.no/tagp/hub";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
     nvim-config = {
       url = "github:tagptroll1/nvim";
       flake = false;

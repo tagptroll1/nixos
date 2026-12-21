@@ -52,6 +52,8 @@ let
 		8123  # home-assistant
 		8443  # kanidm
 		8124  # zigbee2mqtt
+		8392  # hubd runner listener
+		8394  # hubd web listener
 	];
 
 	withState  = filterAttrs (_: a: a.state)             apps;

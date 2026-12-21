@@ -29,6 +29,16 @@ in {
 
 	inherit lanOnlyRaw;
 
+	# For vhosts that route by path: `body` is any set of directives, served
+	# behind the same allowlist.
+	lanOnlyBlock = body: ''
+		@lan remote_ip ${lanRanges}
+		handle @lan {
+			${body}
+		}
+		respond "Access denied" 403
+	'';
+
 	# DNS-01 through the gigahost plugin (github.com/tagptroll1/caddy-dns-gigahost),
 	# with the propagation waits a new name needs.
 	#

@@ -5,10 +5,21 @@ let
   # lib/caddy.nix so the generated app vhosts in modules/apps.nix and the other
   # Caddy hosts use the same ones. Changing the allowlist there changes it for
   # all of them.
-  inherit (import ../../../lib/caddy.nix) lanOnly lanOnlyRaw tlsGigahost acmeDnsGigahost gigahostPlugin;
+  inherit (import ../../../lib/caddy.nix) lanOnly lanOnlyRaw lanOnlyBlock tlsGigahost acmeDnsGigahost gigahostPlugin;
   # Network hierarchy: VMs (private/public) must NOT reach 10.0.0.x (Server subnet).
   # Grafana (10.0.0.5) and Proxmox (10.0.0.69) are accessed directly from LAN —
   # not proxied through Caddy here.
+
+  # Kanidm only speaks TLS, with a self-signed cert on loopback (see
+  # kanidm.nix), so Caddy skips verifying it.
+  kanidmUpstream = ''
+    https://127.0.0.1:8443 {
+      transport http {
+        tls_insecure_skip_verify
+        tls_server_name auth.ybmn.no
+      }
+    }
+  '';
 in {
   networking = {
     hostName = hostConfig.hostname;
@@ -71,21 +82,37 @@ in {
             ${tlsGigahost}
           '';
 
-          # Kanidm only speaks TLS, with a self-signed cert on loopback (see
-          # kanidm.nix), so Caddy skips verifying it. The public cert is Caddy's.
-          # No www alias, same reason as git.ybmn.no.
+          # The public cert is Caddy's. No www alias, same reason as git.ybmn.no.
+          # @self is hubd on this host, which reaches the name over loopback
+          # (hub.nix).
           "auth.ybmn.no".extraConfig = ''
-            ${lanOnlyRaw ''
-              https://127.0.0.1:8443 {
-                transport http {
-                  tls_insecure_skip_verify
-                  tls_server_name auth.ybmn.no
+            @self remote_ip 127.0.0.1
+            handle @self {
+              reverse_proxy ${kanidmUpstream}
+            }
+            ${lanOnlyRaw kanidmUpstream}
+            ${tlsGigahost}
+          '';
+
+
+          # The hub. Runners reach their own listener by path, everything else
+          # is the web UI and API. flush_interval -1 keeps the SSE streams of
+          # both from being buffered.
+          "hub.ybmn.no".extraConfig = ''
+            ${lanOnlyBlock ''
+              handle /api/runner/v1/* {
+                reverse_proxy 127.0.0.1:8392 {
+                  flush_interval -1
+                }
+              }
+              handle {
+                reverse_proxy 127.0.0.1:8394 {
+                  flush_interval -1
                 }
               }
             ''}
             ${tlsGigahost}
           '';
-
 
           # The ledger. LAN + tailnet only. financio has its own login now, with
           # one SQLite file per user, so this is the outer fence rather than the

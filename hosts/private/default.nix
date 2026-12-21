@@ -27,6 +27,7 @@
 		./modules/financio.nix
 		./modules/mail-health.nix
 		./modules/kanidm.nix
+		./modules/hub.nix
 	];
 	# set with e2label / mkfs.ext4 -L vmdata
 	fileSystems."/mnt/data" = {
@@ -109,6 +110,28 @@
 			key = "deploy_key";
 			owner = "forgejo-runner";
 			mode = "0400";
+		};
+		# The hub_web client secret, read by Kanidm provisioning (as kanidm) and
+		# by hubd.
+		"hub-web-oidc-secret" = {
+			sopsFile = ./secrets/hubSecret.yaml;
+			owner = "kanidm";
+			mode = "0400";
+			restartUnits = [ "kanidm.service" "hubd-hub.service" ];
+		};
+		# JSON mapping runner service accounts to runner names. hubd reads it
+		# itself, and only at start.
+		"hub-runners.json" = {
+			sopsFile = ./secrets/hubSecret.yaml;
+			owner = "hubd";
+			mode = "0400";
+			restartUnits = [ "hubd-hub.service" ];
+		};
+		# Read-only deploy key hubd clones with. Root-only: systemd hands it to
+		# the unit.
+		"hub-git-ssh-key" = {
+			sopsFile = ./secrets/hubSecret.yaml;
+			restartUnits = [ "hubd-hub.service" ];
 		};
 	};
 }

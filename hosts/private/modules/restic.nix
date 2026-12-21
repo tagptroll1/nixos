@@ -60,6 +60,9 @@ in {
 			# Kanidm's own online backups, not the live database under
 			# /var/lib/kanidm, which a copy could catch mid-write.
 			"/var/lib/kanidm/backups"
+
+			# The hub's task store, chats and claude config.
+			"/var/lib/hubd"
 		];
 
 		exclude = [
@@ -80,6 +83,11 @@ in {
 			"${financioDir}/database.db"
 			"${financioDir}/database.db-wal"
 			"${financioDir}/database.db-shm"
+
+			# Rebuilt from git or refetched.
+			"/var/lib/hubd/worktrees"
+			"/var/lib/hubd/cache"
+			"/var/lib/hubd/clones"
 		];
 
 		backupPrepareCommand = ''
