@@ -24,9 +24,13 @@ in
     stateDir = "/var/lib/hubd/state";
 
     clones = "/var/lib/hubd/clones";
+    # https for public repos: no key needed. GitHub allows a deploy key on
+    # only one repo, so ssh covers just the private repo it is added to.
     cloneAllow = [
       "git@github.com:tagptroll1/"
+      "https://github.com/tagptroll1/"
       "ssh://git@git.ybmn.no:2222/"
+      "https://git.ybmn.no/tagp/"
     ];
     gitSshKeyFile = secret "hub-git-ssh-key";
 
