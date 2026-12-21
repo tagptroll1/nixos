@@ -23,6 +23,11 @@ in
     # under /var/lib/hubd: hubd refuses clones inside the state dir.
     stateDir = "/var/lib/hubd/state";
 
+    autoDeploy = {
+      enable = true;
+      flake = "git+https://github.com/tagptroll1/nixos";
+    };
+
     clones = "/var/lib/hubd/clones";
     # https for public repos: no key needed. GitHub allows a deploy key on
     # only one repo, so ssh covers just the private repo it is added to.
