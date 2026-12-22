@@ -42,6 +42,9 @@ in
     # Speech-to-text stays on: an unset whisperModel means the package's
     # small.en, run on the CPU.
 
+    # 75% of the VM's 4 vCPUs, shared by hubd and nix-daemon (below).
+    resources.cpuQuota = "300%";
+
     root = {
       runnerAddr = "127.0.0.1:8392";
       runnerHosts = [ "hub.ybmn.no" ];
@@ -62,6 +65,10 @@ in
       chatRunner = "desktop";
     };
   };
+
+  # nix builds (nix-build checks, nix develop) run in nix-daemon, outside hubd's
+  # cgroup: same slice so the cap covers them. Also caps auto-deploy builds.
+  systemd.services.nix-daemon.serviceConfig.Slice = "hub.slice";
 
   # hubd calls Kanidm itself (login code exchange, signing keys). Through
   # loopback, because this host's own address is outside the LAN allowlist of
