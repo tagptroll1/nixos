@@ -44,6 +44,7 @@
 
   outputs =
     {
+      self,
       nixpkgs,
       home-manager,
       sops-nix,
@@ -62,6 +63,12 @@
           { };
       # packages.x86_64-linux.kev-benchmark =
       #   nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/kev { };
+
+      checks.x86_64-linux.media-whisper = import ./checks/media-whisper.nix {
+        inherit (nixpkgs) lib;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        media = self.nixosConfigurations.media.config;
+      };
 
       nixosConfigurations = {
         private = nixpkgs.lib.nixosSystem {
