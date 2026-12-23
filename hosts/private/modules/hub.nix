@@ -12,12 +12,30 @@
 let
   issuer = client: "https://auth.ybmn.no/oauth2/openid/${client}";
   secret = name: config.sops.secrets.${name}.path;
+  # Newer than nixos-unstable's, see the nixpkgs-claude input in flake.nix.
+  claude-code =
+    (import inputs.nixpkgs-claude {
+      inherit (pkgs.stdenv.hostPlatform) system;
+      config.allowUnfreePredicate = pkg: pkgs.lib.getName pkg == "claude-code";
+    }).claude-code;
+  # The sonnet/opus aliases still resolve to 5.5 in 2.1.355: point them at 5.6.
+  hubClaude = pkgs.symlinkJoin {
+    name = "claude-code-hub";
+    paths = [ claude-code ];
+    nativeBuildInputs = [ pkgs.makeWrapper ];
+    postBuild = ''
+      wrapProgram $out/bin/claude \
+        --set-default ANTHROPIC_DEFAULT_SONNET_MODEL claude-sonnet-5-6 \
+        --set-default ANTHROPIC_DEFAULT_OPUS_MODEL claude-opus-5-6
+    '';
+  };
 in
 {
   imports = [ inputs.hub.nixosModules.hubd ];
 
   services.hubd-hub = {
     enable = true;
+    package = inputs.hub.lib.mkHubd { claude = hubClaude; };
     mode = "root";
     # Task state, clones, claude login (claude/) and projects.json are siblings
     # under /var/lib/hubd: hubd refuses clones inside the state dir.
@@ -79,5 +97,5 @@ in
   ];
 
   # For the manual `claude` login as hubd; the service brings its own on PATH.
-  environment.systemPackages = [ pkgs.claude-code ];
+  environment.systemPackages = [ claude-code ];
 }

@@ -12,6 +12,9 @@
     # by hand after checking the pairing in the pangolin tag's
     # config/traefik/traefik_config.yml.
     nixpkgs-pangolin.url = "github:nixos/nixpkgs/2fcb964de67fcf60b43471c55d5d99e61a9ccb5a";
+    # only for claude-code: Opus/Sonnet 5.6 need >= 2.1.354. Bump it alone with
+    # `nix flake update nixpkgs-claude`; drop when nixos-unstable catches up
+    nixpkgs-claude.url = "github:NixOS/nixpkgs/master";
     home-manager = {
       url = "github:nix-community/home-manager";
       inputs.nixpkgs.follows = "nixpkgs";
