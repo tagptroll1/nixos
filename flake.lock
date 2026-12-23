@@ -84,11 +84,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798022341,
-        "narHash": "sha256-LHunHe0oGFT0RjJjdqlNm5Lzf3MAO0hnBJvYTEGNFCY=",
+        "lastModified": 1798023767,
+        "narHash": "sha256-TRFVISj4nlMnVZD5hohn0RAkk9sVqtV7LacH5AICgl8=",
         "ref": "refs/heads/main",
-        "rev": "0defa9c1c55ccb578fe3ba10656dabdbf15fb587",
-        "revCount": 319,
+        "rev": "75e44f4722d8c7074db4ba9845f6540bb4c4dfa7",
+        "revCount": 325,
         "type": "git",
         "url": "https://git.ybmn.no/tagp/hub"
       },
@@ -115,11 +115,11 @@
     },
     "nixpkgs-claude": {
       "locked": {
-        "lastModified": 1798021567,
-        "narHash": "sha256-iZ6aXQs+sdp3eMJP6kvnlOxrIugYsacPnqJSqLb5LMw=",
+        "lastModified": 1798023333,
+        "narHash": "sha256-Ohuxav7o6Yti18vfwLukLtwuH52faI7Ja96PfMSnfdM=",
         "owner": "NixOS",
         "repo": "nixpkgs",
-        "rev": "0d2a42e2a7845b7e281bdd41e8db2cc5bf652d75",
+        "rev": "0a5af8177211755eeaa22cd268e10e6a1452a3f7",
         "type": "github"
       },
       "original": {
