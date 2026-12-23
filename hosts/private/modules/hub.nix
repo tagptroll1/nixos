@@ -57,8 +57,11 @@ in
     ];
     gitSshKeyFile = secret "hub-git-ssh-key";
 
-    # Speech-to-text stays on: an unset whisperModel means the package's
-    # small.en, run on the CPU.
+    # Speech-to-text stays on: dictation goes to the GPU whisper server on ocr
+    # (hosts/ocr/modules/whisper.nix) while that is healthy, and otherwise to
+    # the package's small.en on this host's CPU, which an unset whisperModel
+    # means.
+    whisperUrl = "http://${(import ../../../lib/hosts.nix).ocr.ip}:8178";
 
     # 75% of the VM's 4 vCPUs, shared by hubd and nix-daemon (below).
     resources.cpuQuota = "300%";
