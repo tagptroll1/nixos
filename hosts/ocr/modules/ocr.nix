@@ -1,7 +1,7 @@
 {
   lib,
   pkgs,
-  inputs,
+  cudaPkgs,
   ...
 }:
 let
@@ -68,30 +68,6 @@ let
   modelRepo = "ggml-org/Qwen2.5-VL-3B-Instruct-GGUF:Q8_0";
   mmprojURL = "https://huggingface.co/ggml-org/Qwen2.5-VL-3B-Instruct-GGUF/resolve/main/mmproj-Qwen2.5-VL-3B-Instruct-Q8_0.gguf";
 
-  # llama.cpp built for this card. The capability list has to be set through a
-  # nixpkgs instance, because llama-cpp takes its architectures from
-  # cudaPackages rather than from a package argument: nixpkgs' default list for
-  # CUDA 12.9 starts at 7.5 and this GTX 1070 (GP104) is 6.1, so the stock
-  # package finds the card and cannot use it. Building the one architecture
-  # also keeps the compile small, which matters because anything CUDA is
-  # unfree and therefore never in the binary cache - this host compiles it.
-  #
-  # CUDA itself is pinned to the 12.x line. CUDA 13 dropped Pascal, so its
-  # backendStdenv rejects capability 6.1 outright; 12.9 is the last release
-  # that still builds for this card. The overlay swaps the default
-  # cudaPackages for the whole instance, so nothing llama-cpp pulls in can
-  # bring CUDA 13 back.
-  llamaCpp =
-    (import inputs.nixpkgs {
-      inherit (pkgs.stdenv.hostPlatform) system;
-      config = {
-        allowUnfree = true;
-        cudaSupport = true;
-        cudaCapabilities = [ "6.1" ];
-      };
-      overlays = [ (final: prev: { cudaPackages = final.cudaPackages_12; }) ];
-    }).llama-cpp;
-
   # The runner's whole vocabulary on this host. Its key is bound to this script
   # with an authorized_keys `command=`, so nothing else can be run with it - not
   # a shell, not an arbitrary rsync, not a path outside the releases directory.
@@ -152,6 +128,8 @@ let
   };
 in
 {
+  imports = [ ./cuda-pkgs.nix ];
+
   # llama.cpp serves the model. This replaced ollama, which could not put this
   # model on this card at all: ollama reserves a fixed ~4.9 GB for the vision
   # encoder's warmup - sized for a 1288x1288 dummy image unrelated to anything
@@ -163,7 +141,7 @@ in
   # seconds. Measured here, not inferred.
   services.llama-cpp = {
     enable = true;
-    package = llamaCpp;
+    package = cudaPkgs.llama-cpp;
 
     settings = {
       # Loopback only. financio talks to financio-ocr, never to this.

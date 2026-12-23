@@ -32,7 +32,6 @@
     ./modules/mealie.nix
     ./modules/kcal.nix
     ./modules/opencloud.nix
-    ./modules/whisper.nix
   ];
 
   myServices.palworld.enable = false;

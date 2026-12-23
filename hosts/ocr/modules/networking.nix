@@ -5,8 +5,9 @@
     useDHCP = false;
     firewall = {
       enable = true;
-      # 22 only. The service port (8099) is opened for exactly one source
-      # address in ocr.nix, and nothing else on this host listens.
+      # 22 only. The service ports, 8099 (ocr.nix) and 8178 (whisper.nix), are
+      # each opened for exactly one source address, and nothing else on this
+      # host listens beyond loopback.
       allowedTCPPorts = [ 22 ];
     };
     interfaces.${hostConfig.interface}.ipv4.addresses = [{

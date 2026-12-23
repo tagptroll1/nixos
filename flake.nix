@@ -64,9 +64,11 @@
       # packages.x86_64-linux.kev-benchmark =
       #   nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/kev { };
 
-      checks.x86_64-linux.media-whisper = import ./checks/media-whisper.nix {
+      checks.x86_64-linux.ocr-whisper = import ./checks/ocr-whisper.nix {
         inherit (nixpkgs) lib;
+        inherit inputs;
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        ocr = self.nixosConfigurations.ocr;
         media = self.nixosConfigurations.media.config;
       };
 

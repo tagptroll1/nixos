@@ -12,6 +12,7 @@
     ./modules/users.nix
     ./modules/packages.nix
     ./modules/ocr.nix
+    ./modules/whisper.nix
   ];
 
   # One secret: the Anthropic API key financio-ocr sends long receipts to Claude
