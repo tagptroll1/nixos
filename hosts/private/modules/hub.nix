@@ -63,6 +63,13 @@ in
     # means.
     whisperUrl = "http://${(import ../../../lib/hosts.nix).ocr.ip}:8178";
 
+    # Recipe tools in hub chats, against Mealie on the media VM.
+    mealie = {
+      url = "https://recipe.ybmn.no";
+      keyFile = secret "hub-mealie-token";
+      mcp = "${inputs.hub.packages.${pkgs.stdenv.hostPlatform.system}.mealie-mcp-server}/bin/mealie-mcp-server";
+    };
+
     # 75% of the VM's 4 vCPUs, shared by hubd and nix-daemon (below).
     resources.cpuQuota = "300%";
 

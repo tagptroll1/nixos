@@ -18,8 +18,8 @@ in {
         # container's bridge address (e.g. 10.89.0.x). Without this the
         # callback gets 403 and login appears to "succeed" but every API
         # call returns 401.
-        trustedMatcher = ''
-          @trusted client_ip 10.2.0.0/24 10.2.10.0/24 192.168.0.0/24 100.64.0.0/10 127.0.0.1/8 10.89.0.0/16
+        trustedMatcher = extra: ''
+          @trusted client_ip 10.2.0.0/24 10.2.10.0/24 192.168.0.0/24 100.64.0.0/10 127.0.0.1/8 10.89.0.0/16${extra}
         '';
         # Query the zone's authoritative nameservers (ns1/ns2/ns3.gigahost.no)
         # directly for the DNS-01 propagation check. Public anycast resolvers like
@@ -37,16 +37,19 @@ in {
             propagation_timeout 5m
           }
         '';
-        gated = upstream: ''
+        gatedAllowing = extra: upstream: ''
           ${tlsBlock}
-          ${trustedMatcher}
+          ${trustedMatcher extra}
           handle @trusted {
             reverse_proxy ${upstream}
           }
           respond 403
         '';
+        gated = gatedAllowing "";
       in {
-      "recipe.ybmn.no".extraConfig = gated "127.0.0.1:9925";
+      # The private VM too: hub chat's Mealie tools run there.
+      "recipe.ybmn.no".extraConfig =
+        gatedAllowing " ${(import ../../../lib/hosts.nix).private.ip}" "127.0.0.1:9925";
       "kcal.ybmn.no".extraConfig = gated "127.0.0.1:8095";
       "factorio.ybmn.no".extraConfig = gated "127.0.0.1:8090";
       "palworld.ybmn.no".extraConfig = gated "127.0.0.1:3939";

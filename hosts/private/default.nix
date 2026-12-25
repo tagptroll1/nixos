@@ -133,5 +133,11 @@
 			sopsFile = ./secrets/hubSecret.yaml;
 			restartUnits = [ "hubd-hub.service" ];
 		};
+		# Mealie API token, shared by all hub chat users. Root-only: systemd
+		# hands it to the unit.
+		"hub-mealie-token" = {
+			sopsFile = ./secrets/hubSecret.yaml;
+			restartUnits = [ "hubd-hub.service" ];
+		};
 	};
 }

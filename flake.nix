@@ -72,6 +72,14 @@
         media = self.nixosConfigurations.media.config;
       };
 
+      checks.x86_64-linux.hub-mealie = import ./checks/hub-mealie.nix {
+        inherit (nixpkgs) lib;
+        inherit inputs;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        private = self.nixosConfigurations.private;
+        media = self.nixosConfigurations.media;
+      };
+
       checks.x86_64-linux.hub-whisper = import ./checks/hub-whisper.nix {
         inherit (nixpkgs) lib;
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
