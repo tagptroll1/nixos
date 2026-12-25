@@ -27,8 +27,11 @@ in {
 			acceptInvalidCerts = true;
 
 			persons.tagp.displayName = "tagp";
+			persons.karoline.displayName = "Karoline";
 
 			groups.hub_users.members = [ "tagp" ];
+			# Hub logins that only get the chat page.
+			groups.hub_chat_users.members = [ "karoline" ];
 			# Runner service accounts are added by hand (the module cannot create
 			# them), so provisioning must not reset the member list to empty.
 			groups.hub_runners = {
@@ -44,6 +47,15 @@ in {
 				basicSecretFile = config.sops.secrets."hub-web-oidc-secret".path;
 				preferShortUsername = true;
 				scopeMaps.hub_users = [ "openid" "profile" "hub_user" ];
+				scopeMaps.hub_chat_users = [ "openid" "profile" "hub_user" ];
+				# A scope map only allows the login; this claim decides the role.
+				# `hub_role` must match oidcRoleClaim in hub.nix: without that option
+				# a member of hub_chat_users would get full access.
+				claimMaps.hub_role = {
+					joinType = "array";
+					valuesByGroup.hub_users = [ "full" ];
+					valuesByGroup.hub_chat_users = [ "chat" ];
+				};
 			};
 
 			# Audience of the tokens runners get by token exchange. Nobody logs in

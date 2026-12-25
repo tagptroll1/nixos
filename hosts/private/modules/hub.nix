@@ -89,6 +89,8 @@ in
       oidcRedirect = "https://hub.ybmn.no/auth/callback";
       # profile gives the UI a user name instead of an id.
       oidcScope = "openid profile hub_user";
+      # full or chat, from hub_web's claim map of this name (kanidm.nix).
+      oidcRoleClaim = "hub_role";
 
       chatRunner = "desktop";
     };
