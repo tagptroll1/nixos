@@ -58,10 +58,12 @@ in
     gitSshKeyFile = secret "hub-git-ssh-key";
 
     # Speech-to-text stays on: dictation goes to the GPU whisper server on ocr
-    # (hosts/ocr/modules/whisper.nix) while that is healthy, and otherwise to
-    # the package's small.en on this host's CPU, which an unset whisperModel
-    # means.
+    # for its language, English or Norwegian (hosts/ocr/modules/whisper.nix),
+    # while that is healthy. Otherwise it goes to the package's own model on
+    # this host's CPU, which an unset whisperModel or whisperModelNo means:
+    # unquantized, unlike ocr's.
     whisperUrl = "http://${(import ../../../lib/hosts.nix).ocr.ip}:8178";
+    whisperUrlNo = "http://${(import ../../../lib/hosts.nix).ocr.ip}:8179";
 
     # Recipe tools in hub chats, against Mealie on the media VM.
     mealie = {

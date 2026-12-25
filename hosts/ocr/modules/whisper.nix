@@ -8,8 +8,12 @@
 let
   # Speech-to-text for the hub on private, on the card it shares with the
   # receipt reader (ocr.nix) and immich's ML container. The reader comes first:
-  # if whisper cannot get VRAM, this unit fails and restarts, and the hub uses
-  # its own CPU meanwhile.
+  # if a server cannot get VRAM, its unit fails and restarts, and the hub uses
+  # its own CPU for that language meanwhile.
+  #
+  # One server holds one model, and neither model can do the other language, so
+  # there is one server each. Both models are quantized to leave VRAM for the
+  # reader. The hub's own CPU fallback models are the unquantized ones.
   #
   # That does not cover CUDA finding no device at all (a driver/library
   # mismatch, missing device nodes): whisper.cpp then logs "no GPU found" and
@@ -19,23 +23,33 @@ let
 
   # The one client.
   clientHost = (import ../../../lib/hosts.nix).private.ip;
-  port = 8178;
 
   threads = 4;
 
-  # The same model the hub uses.
-  model = pkgs.fetchurl {
-    url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en.bin";
-    hash = "sha256-xhONbVjsyDIgl+D5h8MvG+i7ChhTKj+I9zTRu/nEHl0=";
+  servers = {
+    whisper-server = {
+      language = "en";
+      port = 8178;
+      model = pkgs.fetchurl {
+        url = "https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-small.en-q5_1.bin";
+        hash = "sha256-v9/0iU3Ldrv2R9ViY+oqlmRUI/FmkXb0hEob+OR4rTA=";
+      };
+    };
+    whisper-server-no = {
+      language = "no";
+      port = 8179;
+      model = pkgs.fetchurl {
+        url = "https://huggingface.co/NbAiLab/nb-whisper-small/resolve/main/ggml-model-q5_0.bin";
+        name = "ggml-nb-whisper-small-q5_0.bin";
+        hash = "sha256-KpAlr7boJfxK5qRmceDLL0PmLx3shycN7qb+YbUoWiA=";
+      };
+    };
   };
-in
-{
-  imports = [ ./cuda-pkgs.nix ];
 
   # POST /inference with a 16 kHz mono WAV. No --convert, so no ffmpeg runs on
   # what a client sends.
-  systemd.services.whisper-server = {
-    description = "whisper.cpp server - speech to text";
+  unit = { language, model, port }: {
+    description = "whisper.cpp server - speech to text (${language})";
     wantedBy = [ "multi-user.target" ];
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
@@ -45,7 +59,7 @@ in
       ExecStart = toString [
         (lib.getExe' cudaPkgs.whisper-cpp "whisper-server")
         "--model ${model}"
-        "--language en"
+        "--language ${language}"
         "--host ${hostConfig.ip}"
         "--port ${toString port}"
         "--threads ${toString threads}"
@@ -103,13 +117,20 @@ in
     };
   };
 
-  # The port is not opened generally, one source address is let through.
-  networking.firewall.extraCommands = ''
-    iptables -A nixos-fw -s ${clientHost} -p tcp --dport ${toString port} -j nixos-fw-accept
-  '';
-  networking.firewall.extraStopCommands = ''
-    iptables -D nixos-fw -s ${clientHost} -p tcp --dport ${toString port} -j nixos-fw-accept || true
-  '';
+  ports = map (server: toString server.port) (lib.attrValues servers);
+in
+{
+  imports = [ ./cuda-pkgs.nix ];
+
+  systemd.services = lib.mapAttrs (_: unit) servers;
+
+  # The ports are not opened generally, one source address is let through.
+  networking.firewall.extraCommands = lib.concatMapStrings (port: ''
+    iptables -A nixos-fw -s ${clientHost} -p tcp --dport ${port} -j nixos-fw-accept
+  '') ports;
+  networking.firewall.extraStopCommands = lib.concatMapStrings (port: ''
+    iptables -D nixos-fw -s ${clientHost} -p tcp --dport ${port} -j nixos-fw-accept || true
+  '') ports;
 
   # No Caddy vhost: private uses public resolvers and cannot resolve the
   # split-DNS *.ybmn.no names, so it connects by address.
