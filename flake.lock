@@ -84,11 +84,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1798025249,
-        "narHash": "sha256-9cyBGImdYuZKlQbUr3hpNCLx7qzMSaAaaQqfBA4oIuY=",
+        "lastModified": 1798219928,
+        "narHash": "sha256-UVqzK1TKGnykBF+TH9DD0ed7/0EB2KUoKD7DEmNHmLQ=",
         "ref": "refs/heads/main",
-        "rev": "15dc9eccf07c215f062e9fe6bb762a3a7906728c",
-        "revCount": 328,
+        "rev": "ec56e6324e6f8a844dd9a45aa7034a1e565ac1ab",
+        "revCount": 365,
         "type": "git",
         "url": "https://git.ybmn.no/tagp/hub"
       },
