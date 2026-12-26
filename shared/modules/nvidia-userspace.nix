@@ -9,18 +9,27 @@
 #
 # The version is not a preference. libcuda in here speaks a version-locked
 # ioctl interface to the host's nvidia.ko: mismatch and every CUDA call fails
-# with "Failed to initialize NVML: Driver/library version mismatch". nixpkgs
-# decides the version, the host follows it - install that exact .run on home02,
-# not Debian's packaged driver. After any nixpkgs bump, compare:
+# with "Failed to initialize NVML: Driver/library version mismatch". So it is
+# pinned here to what home02 runs, and a nixpkgs bump cannot move it. jellyfin
+# (media-stack repo) shares the card and needs the same version: to upgrade,
+# change home02, this pin and media-stack together. Compare:
 #
-#   nix eval --raw path:.#nixosConfigurations.ocr.pkgs.linuxPackages.nvidiaPackages.legacy_580.version
+#   nix eval --raw path:.#nixosConfigurations.ocr.config.hardware.nvidia.package.version
 #   ssh home02 nvidia-smi --query-gpu=driver_version --format=csv,noheader
 #
-# legacy_580 rather than a newer branch because GP104 is Pascal: NVIDIA froze
+# The 580 branch rather than a newer one because GP104 is Pascal: NVIDIA froze
 # Maxwell, Pascal and Volta on the 580 branch, and 595+ does not bind the card.
 { pkgs, ... }:
 let
-  nvidia = pkgs.linuxPackages.nvidiaPackages.legacy_580;
+  # Hashes from nixpkgs' legacy_580 when it was at this version.
+  nvidia = pkgs.linuxPackages.nvidiaPackages.mkDriver {
+    version = "580.178.04";
+    sha256_64bit = "sha256-WXWobuRb/8tib1GuM9EWmxCBhqLqR61lHnLxP6S21vk=";
+    sha256_aarch64 = "sha256-71nsXSSFDhLW91UOwffPhNtTqEzpxj6zulXvXtDE8Ek=";
+    openSha256 = "sha256-7eXEROG2rQK9+Ag26nG4jFPrnKeveVUQ0ugIAshJZPQ=";
+    settingsSha256 = "sha256-KcrGHoR+ZMdsFyI4myU8/eVls2f8GkNSX/j2JnZndyM=";
+    persistencedSha256 = "sha256-3Omj160wtWdKAZDzWt/m/cbUTQ9DMJ1rSxMrnIrKXiw=";
+  };
 in {
   hardware.graphics = {
     enable = true;
