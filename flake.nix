@@ -64,6 +64,12 @@
       # packages.x86_64-linux.kev-benchmark =
       #   nixpkgs.legacyPackages.x86_64-linux.callPackage ./pkgs/kev { };
 
+      checks.x86_64-linux.sso-forgejo = import ./checks/sso-forgejo.nix {
+        inherit (nixpkgs) lib;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        private = self.nixosConfigurations.private;
+      };
+
       checks.x86_64-linux.ocr-whisper = import ./checks/ocr-whisper.nix {
         inherit (nixpkgs) lib;
         inherit inputs;
