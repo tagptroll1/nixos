@@ -56,6 +56,14 @@ in
       "https://git.ybmn.no/tagp/"
     ];
     gitSshKeyFile = secret "hub-git-ssh-key";
+    # One App for all GitHub access instead of a deploy key per repo: repos and
+    # rights are picked in the hub UI. id is the App's Client ID, not a secret.
+    githubApp = {
+      id = "Iv23liUnGDYcDCxDgz0o";
+      keyFile = secret "hub-github-app-key";
+    };
+    # Forgejo clones over ssh; the token is for opening sweep pull requests.
+    forgeTokens."git.ybmn.no" = secret "hub-forge-forgejo";
 
     # Speech-to-text stays on: dictation goes to the GPU whisper server on ocr
     # for its language, English or Norwegian (hosts/ocr/modules/whisper.nix),

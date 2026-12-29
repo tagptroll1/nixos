@@ -139,5 +139,16 @@
 			sopsFile = ./secrets/hubSecret.yaml;
 			restartUnits = [ "hubd-hub.service" ];
 		};
+		# Private key (PEM) of the GitHub App hubd reaches GitHub as. Root-only,
+		# like the token above.
+		"hub-github-app-key" = {
+			sopsFile = ./secrets/hubSecret.yaml;
+			restartUnits = [ "hubd-hub.service" ];
+		};
+		# Forgejo API token hubd opens sweep pull requests with. Root-only too.
+		"hub-forge-forgejo" = {
+			sopsFile = ./secrets/hubSecret.yaml;
+			restartUnits = [ "hubd-hub.service" ];
+		};
 	};
 }
