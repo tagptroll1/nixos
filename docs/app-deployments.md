@@ -209,9 +209,10 @@ path. Until then, only public images update.
   root, which is how `hello` itself is declared. The generated app secrets are
   `mode = "0400"` root for that reason. Worth settling on one of the two before
   there are ten of them.
-- **No failure alerting on `private`.** `shared/modules/unit-failure-mail.nix`
-  exists but is not imported here, and delivery is local postfix on `public`.
-  For now, uptime-kuma is the thing that notices — add a check per app when you
-  add the app.
+- **Little failure alerting on `private`.** Only `restic-backups-private` and
+  `financio-sync` post to Discord when they fail
+  (`hosts/private/modules/unit-failure-discord.nix`). Other units and apps do
+  not. For apps, uptime-kuma is the thing that notices — add a check per app
+  when you add the app.
 - **No wildcard certificate.** Every new name is its own DNS record and its own
   slow first issuance.
