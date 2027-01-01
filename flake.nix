@@ -105,6 +105,12 @@
         ocr = self.nixosConfigurations.ocr;
       };
 
+      checks.x86_64-linux.wordpress-nginx = import ./checks/wordpress-nginx.nix {
+        inherit (nixpkgs) lib;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        public = self.nixosConfigurations.public;
+      };
+
       nixosConfigurations = {
         private = nixpkgs.lib.nixosSystem {
           specialArgs = {
