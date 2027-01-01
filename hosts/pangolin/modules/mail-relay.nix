@@ -1,12 +1,15 @@
-# Outbound smarthost for yesbutmaybe.no. Own devices and services (public
-# host, home LAN, workstations) authenticate with SASL on 587 and relay to
-# the world from this box's IP. Mail addressed to yesbutmaybe.no is handed to
-# the traefik raw TCP resource on localhost:25, which tunnels it to the
-# public host's mailserver. Port 25 inbound is traefik's, not postfix's.
-{ config, ... }:
+# Outbound smarthost. Own devices and services (public host, home LAN,
+# workstations) authenticate with SASL on 587 and relay to the world from this
+# box's IP. Mail addressed to a domain hosted on the public host is handed to
+# the traefik raw TCP resource on localhost:25, which tunnels it to that
+# host's mailserver. Port 25 inbound is traefik's, not postfix's.
+{ config, lib, ... }:
 let
 	fqdn = "relay.yesbutmaybe.no";
 	certDir = config.security.acme.certs.${fqdn}.directory;
+	# Must match mailserver.domains on the public host; the
+	# mail-relay-domains flake check enforces this.
+	hostedDomains = [ "yesbutmaybe.no" "byggogbedrag.no" ];
 in {
 	security.acme = {
 		acceptTerms = true;
@@ -55,7 +58,9 @@ in {
 			smtpd_sender_restrictions = "reject_unknown_sender_domain";
 		};
 
-		transport = "yesbutmaybe.no    smtp:[127.0.0.1]:25";
+		transport = lib.concatMapStringsSep "\n" (
+			domain: "${domain}    smtp:[127.0.0.1]:25"
+		) hostedDomains;
 
 		settings = {
 			# enableSmtp = false also drops the smtp/relay delivery agents from
@@ -72,7 +77,7 @@ in {
 				myhostname = fqdn;
 				smtp_helo_name = fqdn;
 				inet_protocols = "ipv4";
-				relay_domains = [ "yesbutmaybe.no" ];
+				relay_domains = hostedDomains;
 				# Only loopback; every remote sender authenticates with SASL.
 				# Never add device or LAN IPs here — IP trust with our domain
 				# reputation is how open relays happen.

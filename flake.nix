@@ -105,6 +105,13 @@
         ocr = self.nixosConfigurations.ocr;
       };
 
+      checks.x86_64-linux.mail-relay-domains = import ./checks/mail-relay-domains.nix {
+        inherit (nixpkgs) lib;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        public = self.nixosConfigurations.public;
+        pangolin = self.nixosConfigurations.pangolin;
+      };
+
       nixosConfigurations = {
         private = nixpkgs.lib.nixosSystem {
           specialArgs = {
