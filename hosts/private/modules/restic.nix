@@ -8,6 +8,8 @@ let
 
 	forgejoDir = config.services.forgejo.stateDir;
 
+	hub = config.services.hubd-hub;
+
 	# Consistent copy of the sqlite db, taken by `sqlite3 .backup` right before
 	# each run. The live db is excluded below.
 	dbSnapshot = "/mnt/data/backup/forgejo-db.sqlite";
@@ -85,9 +87,9 @@ in {
 			"${financioDir}/database.db-shm"
 
 			# Rebuilt from git or refetched.
-			"/var/lib/hubd/worktrees"
+			"${hub.stateDir}/worktrees"
 			"/var/lib/hubd/cache"
-			"/var/lib/hubd/clones"
+			"${hub.clones}"
 		];
 
 		backupPrepareCommand = ''
