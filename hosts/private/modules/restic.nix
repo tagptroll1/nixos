@@ -27,6 +27,10 @@ let
 	# A directory rather than one path, because missing a ledger here would be
 	# silent until somebody tried to restore it.
 	financioSnapshots = "/mnt/data/backup/financio";
+
+	hassDir = config.services.home-assistant.configDir;
+
+	zigbee2mqttDir = config.services.zigbee2mqtt.dataDir;
 in {
 	systemd.tmpfiles.rules = [
 		"d /mnt/data/backup 0700 root root - -"
@@ -63,6 +67,11 @@ in {
 
 			# The hub's task store, chats and claude config.
 			"/var/lib/hubd"
+
+			# UI-made automations, scripts, scenes, users, integrations and
+			# dashboards; paired Zigbee devices and the coordinator backup.
+			hassDir
+			zigbee2mqttDir
 		];
 
 		exclude = [
@@ -88,6 +97,14 @@ in {
 			"/var/lib/hubd/worktrees"
 			"/var/lib/hubd/cache"
 			"/var/lib/hubd/clones"
+
+			# The live recorder database holds only sensor history, and copying it
+			# mid-write risks a torn copy.
+			"${hassDir}/home-assistant_v2.db"
+			"${hassDir}/home-assistant_v2.db-wal"
+			"${hassDir}/home-assistant_v2.db-shm"
+			"${hassDir}/home-assistant.log*"
+			"${zigbee2mqttDir}/log"
 		];
 
 		backupPrepareCommand = ''
