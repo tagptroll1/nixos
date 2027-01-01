@@ -37,6 +37,11 @@
     '';
   };
 
+  # The share is `nofail`, so without this the containers can start on the empty
+  # directory under the mount point.
+  systemd.services.podman-opencloud.unitConfig.RequiresMountsFor = [ "/mnt/cloud" ];
+  systemd.services.podman-opencloud-collaboration.unitConfig.RequiresMountsFor = [ "/mnt/cloud" ];
+
   virtualisation.oci-containers.containers = {
     opencloud = {
       image = "opencloudeu/opencloud-rolling:6.1.0";
