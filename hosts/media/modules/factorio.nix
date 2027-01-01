@@ -108,6 +108,9 @@ in
     systemd.services.podman-factorio = {
       startLimitBurst = 1;
       startLimitIntervalSec = 3600;
+      # The share is `nofail`, so without this the container can start on the
+      # empty directory under the mount point.
+      unitConfig.RequiresMountsFor = [ "/mnt/games" ];
     };
   };
 }

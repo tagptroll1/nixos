@@ -15,6 +15,9 @@ in
     # Restart="on-failure", so a clean nightly reboot leaves the unit dead until
     # manually started. Force always so systemd revives it after the reboot.
     systemd.services.podman-palworld.serviceConfig.Restart = lib.mkForce "always";
+    # The share is `nofail`, so without this the container can start on the empty
+    # directory under the mount point.
+    systemd.services.podman-palworld.unitConfig.RequiresMountsFor = [ "/mnt/games" ];
     # games:games (uid 5 / gid 60), 2770 — matches factorio/cs2 data on the games
     # share (see storage.nix). PUID/PGID below make the container write as games.
     systemd.tmpfiles.settings."10-palworld" = {

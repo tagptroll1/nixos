@@ -105,6 +105,12 @@
         ocr = self.nixosConfigurations.ocr;
       };
 
+      checks.x86_64-linux.media-mounts = import ./checks/media-mounts.nix {
+        inherit (nixpkgs) lib;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        media = self.nixosConfigurations.media;
+      };
+
       nixosConfigurations = {
         private = nixpkgs.lib.nixosSystem {
           specialArgs = {
