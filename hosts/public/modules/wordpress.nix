@@ -132,7 +132,10 @@ in
 			extraConfig = "try_files $uri $uri/ /index.php?$args;";
 		};
 
+		# nginx takes the first matching regex location, so the handler has to come
+		# after the deny rules.
 		locations."~ \\.php$" = {
+			priority    = 1100;
 			extraConfig = phpHandler;
 		};
 
@@ -186,7 +189,9 @@ in
 			extraConfig = "try_files $uri $uri/ /index.php?$args;";
 		};
 
+		# After the deny rules, as on the tunnel vhost.
 		locations."~ \\.php$" = {
+			priority    = 1100;
 			extraConfig = phpHandler;
 		};
 
