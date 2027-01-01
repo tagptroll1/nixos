@@ -33,6 +33,9 @@ in {
 		"d ${financioSnapshots} 0700 root root - -"
 	];
 
+	# An aborted run is otherwise silent.
+	systemd.services.restic-backups-private.onFailure = [ "notify-discord@%n.service" ];
+
 	services.restic.backups.private = {
 		initialize = true;
 

@@ -26,6 +26,7 @@
 		./modules/forgejo-runner.nix
 		./modules/financio.nix
 		./modules/mail-health.nix
+		./modules/unit-failure-discord.nix
 		./modules/kanidm.nix
 		./modules/hub.nix
 	];
@@ -78,8 +79,9 @@
 			sopsFile = ./secrets/homepageSecret.yaml;
 			key = "env";
 		};
-		# Discord webhook URL that modules/mail-health.nix posts to. Read by
-		# PID 1 through LoadCredential, so it stays root-only.
+		# Discord webhook URL that modules/mail-health.nix and
+		# modules/unit-failure-discord.nix post to. Read by PID 1 through
+		# LoadCredential, so it stays root-only.
 		"discord/mail_webhook" = {
 			sopsFile = ./secrets/discordSecret.yaml;
 			key = "mail_webhook";

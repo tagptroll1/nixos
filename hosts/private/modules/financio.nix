@@ -122,6 +122,7 @@ in
     description = "financio nightly sync";
     after = [ "network-online.target" ];
     wants = [ "network-online.target" ];
+    onFailure = [ "notify-discord@%n.service" ];
 
     serviceConfig = common.serviceConfig // {
       Type = "oneshot";
