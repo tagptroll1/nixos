@@ -86,6 +86,12 @@
         media = self.nixosConfigurations.media;
       };
 
+      checks.x86_64-linux.mealie-db-dump = import ./checks/mealie-db-dump.nix {
+        inherit (nixpkgs) lib;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        media = self.nixosConfigurations.media;
+      };
+
       checks.x86_64-linux.hub-forge = import ./checks/hub-forge.nix {
         inherit (nixpkgs) lib;
         pkgs = nixpkgs.legacyPackages.x86_64-linux;
