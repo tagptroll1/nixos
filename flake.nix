@@ -86,6 +86,12 @@
         media = self.nixosConfigurations.media;
       };
 
+      checks.x86_64-linux.hub-backup = import ./checks/hub-backup.nix {
+        inherit (nixpkgs) lib;
+        pkgs = nixpkgs.legacyPackages.x86_64-linux;
+        private = self.nixosConfigurations.private;
+      };
+
       checks.x86_64-linux.hub-forge = import ./checks/hub-forge.nix {
         inherit (nixpkgs) lib;
         pkgs = nixpkgs.legacyPackages.x86_64-linux;

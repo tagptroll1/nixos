@@ -7,6 +7,7 @@ let
 	storageBox = "u586986-sub2";
 
 	forgejoDir = config.services.forgejo.stateDir;
+	hubState = config.services.hubd-hub.stateDir;
 
 	# Consistent copy of the sqlite db, taken by `sqlite3 .backup` right before
 	# each run. The live db is excluded below.
@@ -85,7 +86,7 @@ in {
 			"${financioDir}/database.db-shm"
 
 			# Rebuilt from git or refetched.
-			"/var/lib/hubd/worktrees"
+			"${hubState}/worktrees"
 			"/var/lib/hubd/cache"
 			"/var/lib/hubd/clones"
 		];
