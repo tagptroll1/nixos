@@ -105,7 +105,11 @@ in
 
     # One automatic restart per hour. A second crash within the hour leaves the
     # unit failed; `systemctl reset-failed podman-factorio` clears it.
+    # /mnt/games is nofail, so without requiring the mount the container would
+    # bind empty directories on the root disk.
     systemd.services.podman-factorio = {
+      after = [ "mnt-games.mount" ];
+      requires = [ "mnt-games.mount" ];
       startLimitBurst = 1;
       startLimitIntervalSec = 3600;
     };

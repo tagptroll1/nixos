@@ -37,6 +37,22 @@
     '';
   };
 
+  # /mnt/cloud is nofail, so without requiring the mount a container would bind
+  # empty directories on the root disk. The network must exist before any
+  # container joins it.
+  systemd.services.podman-opencloud = {
+    after = [ "mnt-cloud.mount" "podman-network-opencloud.service" ];
+    requires = [ "mnt-cloud.mount" "podman-network-opencloud.service" ];
+  };
+  systemd.services.podman-opencloud-collaboration = {
+    after = [ "mnt-cloud.mount" "podman-network-opencloud.service" ];
+    requires = [ "mnt-cloud.mount" "podman-network-opencloud.service" ];
+  };
+  systemd.services.podman-collabora = {
+    after = [ "podman-network-opencloud.service" ];
+    requires = [ "podman-network-opencloud.service" ];
+  };
+
   virtualisation.oci-containers.containers = {
     opencloud = {
       image = "opencloudeu/opencloud-rolling:6.1.0";
