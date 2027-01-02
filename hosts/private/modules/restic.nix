@@ -33,6 +33,10 @@ in {
 		"d ${financioSnapshots} 0700 root root - -"
 	];
 
+	# /mnt/data is nofail: without this the job would back up empty directories on
+	# the root filesystem when the disk is missing.
+	systemd.services.restic-backups-private.unitConfig.RequiresMountsFor = [ "/mnt/data" ];
+
 	services.restic.backups.private = {
 		initialize = true;
 
@@ -96,6 +100,12 @@ in {
 			# failed copy would otherwise leave restic backing up yesterday's
 			# snapshot and reporting success.
 			set -eu
+
+			# sqlite3 would otherwise create an empty database and copy that.
+			if [ ! -f ${forgejoDir}/data/forgejo.db ]; then
+				echo "forgejo database missing: ${forgejoDir}/data/forgejo.db" >&2
+				exit 1
+			fi
 
 			${pkgs.sqlite}/bin/sqlite3 ${forgejoDir}/data/forgejo.db ".backup '${dbSnapshot}'"
 
